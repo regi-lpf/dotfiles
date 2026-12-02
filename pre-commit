@@ -1,0 +1,20 @@
+#!/bin/sh
+set -e
+
+# 1. Block direct commits to main or master
+BRANCH=$(git rev-parse --abbrev-ref HEAD)
+if [ "$BRANCH" = "main" ] || [ "$BRANCH" = "master" ]; then
+  echo "ERROR: Direct commits to $BRANCH are blocked. Create a wave/feature branch."
+  exit 1
+fi
+
+# 2. Auto-detect and run project type-checks & linters
+if [ -f "package.json" ]; then
+  if grep -q '"typecheck"' package.json; then npm run typecheck; fi
+  if grep -q '"lint"' package.json; then npm run lint; fi
+elif [ -f "pyproject.toml" ]; then
+  if command -v mypy >/dev/null 2>&1; then mypy .; fi
+  if command -v ruff >/dev/null 2>&1; then ruff check .; fi
+elif [ -f "Cargo.toml" ]; then
+  cargo check --quiet
+fi

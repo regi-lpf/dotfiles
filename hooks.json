@@ -1,0 +1,16 @@
+{
+  "wave-integrity-check": {
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -Command \"if (Test-Path tsconfig.json) { npx tsc --noEmit --pretty false | Select-Object -First 20 }\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}
